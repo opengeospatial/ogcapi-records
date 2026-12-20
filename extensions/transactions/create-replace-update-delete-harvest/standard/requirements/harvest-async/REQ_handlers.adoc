@@ -1,0 +1,8 @@
+[[req_harvest-async_handlers]]
+[width="90%",cols="2,6a"]
+|===
+^|*Requirement {counter:req-id}* |*/req/harvest-async/handlers* 
+^|A |The server SHALL, in its service description document, define the `responseHandlers` parameter.
+^|B |The server SHALL, in its service description document, list the notification schemes it supports (e.g. mailto, sms, etc.) for the `responseHandlers` parameter.
+^|C |If the server’s service description document omits a list of supported notification schemes (indicating that notifications are not supported), the server SHALL ignore any notification targets specified in the `responseHandlers` parameter.
+|===

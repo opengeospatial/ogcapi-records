@@ -1,0 +1,7 @@
+[[req_harvest-async_execute]]
+[width="90%",cols="2,6a"]
+|===
+^|*Requirement {counter:req-id}* |*/req/harvest-async/execute*
+^|Condition |The _harvest_ request includes a `responseHandlers` parameter with a non-empty value.
+^|A |The server SHALL execute the _harvest_ operation asynchronously and, when the opreation has completed, send the results of the operation -- using the specified scheme -- to each target specified as the value of the `responseHandlers` parameter.
+|===

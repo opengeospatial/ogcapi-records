@@ -1,0 +1,8 @@
+[[req_harvest_types]]
+[width="90%",cols="2,6a"]
+|===
+^|*Requirement {counter:req-id}* |*/req/harvest/type*
+^|A |The list of supported values for the `type` member SHALL be advertised in the server's service description document
+|===
+
+NOTE: The list of recognized type values can be specified using an `enum` in the  definition of the `type` member in the service description document.

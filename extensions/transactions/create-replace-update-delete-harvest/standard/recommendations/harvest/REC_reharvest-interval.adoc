@@ -1,0 +1,6 @@
+[[rec_harvest_reharvest-interval]]
+[width="90%",cols="2,6a"]
+|===
+^|*Recommendation {counter:rec-id}* |*/rec/harvest/reharvest-interval*
+^|A |If a harvest request includes a `reharvestInterval` member, the server SHOULD honor the recommended interval and periodically reharvest the specified resource accordingly.
+|===

@@ -1,0 +1,9 @@
+[[rc_harvest-async]]
+[cols="1,4",width="90%"]
+|===
+2+|*Requirements Class*
+2+|http://www.opengis.net/spec/ogcapi-records-3/1.0/req/harvest
+|Target type |Web API
+|Dependency |http://www.opengis.net/spec/ogcapi-records-3/1.0/req/harvest[OGC API - Records - Part 3: Create, Replace, Update, Delete, Harvest, Requirements Class "Harvest"]
+|Dependency |http://fix.me[OGC API - Process - Part X: Asynchronous Execution Core]
+|===

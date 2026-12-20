@@ -1,0 +1,273 @@
+[[harvest-async_clause]]
+== Requirements Class "Asynchronous Harvest"
+
+=== Overview
+
+include::requirements/requirements_class_harvest-async.adoc[]
+
+Because _harvest_ operations can be long-running, supporting asynchronous execution is highly beneficial. This clause defines the requirements for invoking a Harvest operation asynchronously, monitoring its progress, and retrieving the results.
+
+Asynchronous execution of a Harvest operation can be requested via the HTTP https://www.rfc-editor.org/info/rfc7240[Prefer] header. Once the operation is underway, clients can track its progress by polling a "monitor" link and retrieve the final output from a "results" link. In place of or alongside polling, the server may notify recipients designated in the harvest request about the outcome using mechanisms such as email, webhooks, or SMS.
+
+=== Operation
+
+The basic harvest operation is defined in the <<harvest-op,Harvest>> requirements class. This requirements class extends the basic class to include a `responseHandlers` parameter whose value is an array of notification targets.
+
+include::requirements/harvest-async/REQ_post-body.adoc[]
+
+The `responseHandlers` member is an array of notification targets.  Each notification target is composed of a notification scheme followed by the target notification address. The output of the harvest request (whether successful or not) will be sent to each target address once the harvest operation has completed execution.
+
+include::requirements/harvest-async/REQ_handlers.adoc[]
+
+include::recommendations/harvest-async/REC_notification-schemes.adoc[] 
+
+The following example YAML fragment illustrates how the list of supported notification schemes can be advertised in a server's OpenAPI document.
+
+----
+components: 
+  parameters: 
+    responseHandlersParam:
+      name: responseHandlers
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [http, https, mailto, sms]
+----
+
+include::requirements/harvest-async/REQ_notifications.adoc[]
+
+=== Asynchronous Execution
+
+Asynchronous execution of a harvest operation can be triggered either by including a non-empty responseHandlers parameter in the request or by sending the request with the https://tools.ietf.org/rfc/rfc7240.txt[Prefer HTTP header]. Because the https://tools.ietf.org/rfc/rfc7240.txt[Prefer HTTP header] expresses a preference rather than a mandate, asynchronous execution remains at the server's discretion when the header is used on its own; clients should therefore be prepared to receive either a synchronous or an asynchronous response.
+
+include::requirements/harvest-async/REQ_execute.adoc[]
+
+include::recommendations/harvest-async/REC_execute.adoc[]
+
+=== Asynchronous response
+
+Asynchronous operation is triggerd by specifying the `response-async` preference using the https://datatracker.ietf.org/doc/html/rfc7240[HTTP Prefer] header.
+
+include::requirements/harvest-async/REQ_post-response-async.adoc[]
+
+See also: https://docs.ogc.org/is/18-062r2/18-062r2.html#toc33["Retrieve status information about a job"].
+
+=== Example
+
+NOTE: This example is for illustrative purposes only. While all key elements are preserved, some details are left incomplete to keep the example concise and focused on the main points.
+
+The following example harvests a directory of satellite imagery and a set of processes offered by an OGC API - Processes server.  In this example the `Prefer` header is used to trigger asynchronous execution.  As described in OGC API - Processes, the response to this request is a job status message that includes a link to monitor the progress of the operation.
+
+----
+  CLIENT                                                                 SERVER
+  |                                                                           |
+  | POST https://www.example.com/ogcapi/collections/mini/harvest HTTP/1.1     |
+  | Content-Type: application/json                                            |
+  | Accept: application/json                                                  |
+  | Prefer: respond-async                                                     |
+  |                                                                           |
+  | {                                                                         |
+  |   "sources": [                                                            |
+  |     {                                                                     |
+  |       "href": "https://www.example.com/repositories/mini/",               |
+  |       "type": "directory"                                                 |
+  |     }                                                                     |
+  |   ],                                                                      |
+  |   "reharvestInterval": "P1W",                                             |
+  |   "responseHandlers" [                                                    |
+  |     "mailto:user01@example.org",                                          |
+  |     "sms:+14155550199"                                                    |
+  |   ]                                                                       |
+  | }                                                                         |
+  |-------------------------------------------------------------------------->|
+  |                                                                           |
+  | HTTP/1.1 201 Created                                                      |
+  | Link: <.../ogcapi/jobs/1310>; rel="monitor"; type="application/json"      |
+  | Location: https://www.example.com/ogcapi/jobs/1310                        |
+  | Content-Type: application/json                                            |
+  | Preference-Applied: respond-async                                         |
+  |                                                                           |
+  | {                                                                         |
+  |   "id": "1310",                                                           |
+  |   "jobID": "1310",                                                        |
+  |   "processID": "Harvest",                                                 |
+  |   "type": "process",                                                      |
+  |   "processingEntityType": "ogc-api-records",                              |
+  |   "request": {                                                            |
+  |     "sources": [ ... ],                                                   |
+  |     ...                                                                   |
+  |   },                                                                      |
+  |   "status": "accepted",                                                   |
+  |   "created": "2026-12-06T03:29:05.781337Z",                               |
+  |   "updated": "2026-12-06T03:29:05.781337Z",                               |
+  |   "expiry": "2026-12-13T03:29:05.781337Z",                                |
+  |   "progress": 0,                                                          |
+  |   "links": [                                                              |
+  |     {                                                                     |
+  |       "href": "https://www.example.com/ogcapi/jobs/1310",                 |
+  |       "rel": "monitor",                                                   |
+  |       "title": "Monitor Link"                                             |
+  |     },                                                                    |
+  |     .                                                                     |
+  |     .                                                                     |
+  |     .                                                                     |
+  |   ]                                                                       |
+  | }                                                                         |
+  |<--------------------------------------------------------------------------|
+----
+
+The monitor link can be polled until the job status of `successful` is detected.  The status message in this case also contains a link, with link relation `results`, that can be used to fetch the results of the harvest operation.
+
+----
+  CLIENT                                                                 SERVER
+  |                                                                           |
+  | GET https://www.example.com/ogcapi/jobs/1310   HTTP/1.1                   |
+  | Accept: application/json                                                  |
+  |-------------------------------------------------------------------------->|
+  |                                                                           |
+  | HTTP/1.1 200 OK                                                           |
+  | Content-Type: application/json                                            |
+  |                                                                           |
+  | {                                                                         |
+  |   "id": "1310",                                                           |
+  |   "jobID": "1310",                                                        |
+  |   "processID": "Harvest",                                                 |
+  |   "type": "process",                                                      |
+  |   "processingEntityType": "ogc-api-records",                              |
+  |   "request": {                                                            |
+  |     "sources": [...],                                                     |
+  |     .                                                                     |
+  |     .                                                                     |
+  |     .                                                                     |
+  |     ]                                                                     |
+  |   },                                                                      |
+  |   "status": "successful",                                                 |
+  |   "created": "2026-12-06T02:55:36.737748Z",                               |
+  |   "started": "2026-12-06T02:55:38.449128Z",                               |
+  |   "finished": "2026-12-06T02:56:09.111862Z",                              |
+  |   "updated": "2026-12-06T02:56:09.111862Z",                               |
+  |   "expiry": "2026-12-13T02:56:09.111862Z",                                |
+  |   "progress": 100,                                                        |
+  |   "links": [                                                              |
+  |     {                                                                     |
+  |       "href": "https://www.example.com/ogcapi/jobs/1310",                 |
+  |       "rel": "monitor",                                                   |
+  |       "title": "Monitor Link"                                             |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "href": "https://www.example.com/ogcapi/jobs/1310/results",         |
+  |       "rel": "results",                                                   |
+  |       "type": "application/json",                                         |
+  |       "title": "Link for Job Results"                                     |
+  |     }                                                                     |
+  |   ]                                                                       |
+  | }                                                                         |
+  |<--------------------------------------------------------------------------|
+----
+
+Resolving the results link returns the outcome of the harvest operation. This example uses the `return=representation` preference to request the full result, which includes a summary along with a brief representation of each created record. If a minimal result is requested instead — either via `return=minimal` or by omitting the preference — the response includes only the `summaryOfRecordsCreated` member and omits records.
+
+----
+  CLIENT                                                                 SERVER
+  |                                                                           |
+  | GET https://www.example.com/ogcapi/jobs/1310/results   HTTP/1.1           |
+  | Accept: application/json                                                  |
+  | Prefer: result=representation                                             |
+  |-------------------------------------------------------------------------->|
+  |                                                                           |
+  | HTTP/1.1 200 OK                                                           |
+  | Content-Type: application/json                                            |
+  | Preference-Applied: result=representation                                 |
+  |                                                                           |
+  | {                                                                         |
+  |   "id": "306",                                                            |
+  |   "summary": {                                                            |
+  |     "totalInserted": 15                                                   |
+  |   },                                                                      |
+  |   "records": [                                                            |
+  |     {                                                                     |
+  |       "id": "urn:uuid:30c709ae-f125-11f1-a778-4371850b7219",              |
+  |       "type": "radarsat-2",                                               |
+  |       "title": "RADARSAT-2 Product, Acquired ... (SCS)"                   |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "id": "urn:uuid:312b1aca-f125-11f1-8102-172a97c8e153",              |
+  |       "type": "radarsat-2",                                               |
+  |       "title": "RADARSAT-2 Product, Acquired ... (SCF)"                   |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "id": "urn:uuid:315e15b0-f125-11f1-be16-8355883b23ee",              |
+  |       "type": "radarsat-2",                                               |
+  |       "title": "RADARSAT-2 Product, Acquired ... (SCS)"                   |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "id": "urn:uuid:317455aa-f125-11f1-9f95-cb76d74c18cf",              |
+  |       "type": "radarsat-2",                                               |
+  |       "title": "RADARSAT-2 Product, Acquired ... (SCF)"                   |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "id": "urn:uuid:31a674c2-f125-11f1-ba0f-cb43959932fa",              |
+  |       "type": "radarsat-2",                                               |
+  |       "title": "RADARSAT-2 Product, Acquired ... (SCS)"                   |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "id": "urn:uuid:31bcef40-f125-11f1-8da0-bbc3ad28bf6a",              |
+  |       "type": "rcm",                                                      |
+  |       "title": "RCM \"Ground Range Georeferenced ... receive)]."          |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "id": "urn:uuid:35020776-f125-11f1-ad9a-8f32d8629fed",              |
+  |       "type": "rcm",                                                      |
+  |       "title": "RCM \"Ground Range Georeferenced ... receive)]."          |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "id": "urn:uuid:38551e40-f125-11f1-9cd8-0398b0246378",              |
+  |       "type": "rcm",                                                      |
+  |       "title": "RCM \"Ground Range Georeferenced ... receive)]."          |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "id": "urn:uuid:3b99eec8-f125-11f1-aecc-57d7bcf656de",              |
+  |       "type": "rcm",                                                      |
+  |       "title": "RCM \"Slant Range Georeference Mu ... receive)]."         |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "id": "urn:uuid:3eab746a-f125-11f1-9725-c3424d47c688",              |
+  |       "type": "rcm",                                                      |
+  |       "title": "RCM \"Ground Range Georeferenced ... receive)]."          |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "id": "urn:uuid:420331f2-f125-11f1-b1fd-a336835ab2df",              |
+  |       "type": "sentinel-1",                                               |
+  |       "title": "SENTINEL-1 SAR Standard (S1A) pro ... arization"          |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "id": "urn:uuid:4213848a-f125-11f1-99e3-b326504f38f1",              |
+  |       "type": "sentinel-1",                                               |
+  |       "title": "SENTINEL-1 SAR Standard (S1A) pro ... arization"          |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "id": "urn:uuid:42218968-f125-11f1-a06f-f7e53e1bf02a",              |
+  |       "type": "sentinel-1",                                               |
+  |       "title": "SENTINEL-1 SAR Standard (S1A) pro ... arization"          |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "id": "urn:uuid:4232ffb8-f125-11f1-ab6e-97b1096cb77c",              |
+  |       "type": "sentinel-1",                                               |
+  |       "title": "SENTINEL-1 SAR Standard (S1A) pro ... arization"          |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "id": "urn:uuid:4243f1ec-f125-11f1-a933-eb39ba86ade7",              |
+  |       "type": "sentinel-1",                                               |
+  |       "title": "SENTINEL-1 SAR Standard (S1A) pro ... arization"          |
+  |     }                                                                     |
+  |   ]                                                                       |
+  | }                                                                         |
+  |<------------------------------------------------------------------------->|
+----
+
+=== Modifying and existing asynchronous harvest request
+
+The `responseHandler` parameter of an existing asynchronous harvest request can be modified using the HTTP PUT method as described in <<modifying-harvest-request>>.  
+
+include::requirements/harvest-async/REQ_put-body.adoc[]

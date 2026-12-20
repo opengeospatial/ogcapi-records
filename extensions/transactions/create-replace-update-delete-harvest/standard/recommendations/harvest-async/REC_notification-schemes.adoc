@@ -1,0 +1,36 @@
+[[rec_harvest-async_notification-schemes]]
+[width="90%",cols="2,6a"]
+|===
+^|*Recommendation {counter:rec-id}* |*/rec/harvest-async/notification-schemes*
+^|A |If a server supports webhook, email, MQTT, or SMS notifications, it SHOULD use the corresponding recommended notification scheme values from the IANA https://www.iana.org/assignments/uri-schemes[Uniform Resource Identifier (URI) Schemes] registry in its service description document.
+^|B 
+a|
+[cols="1,2,3"]
+!===
+! *Notification scheme value* ! *Description* ! *Example*
+! http
+! Hypertext Transfer Protocol
+! http://192.168.73.10/api/wbhooks/...
+
+! https
+! Hypertext Transfer Protocol Secure
+! https://example.com/api/webhooks/...
+
+! mailto
+! Electronic mail address
+! mailto:user@example.com
+
+! mqtt
+! Message Queuing Telemetry Protocol
+! mqtt://broker.example.com:1883
+
+! mqtts
+! Message Queuing Telemetry Protocol Secure
+! mqtts://broker.example.com:8883
+
+! sms
+! Short message Service
+! sms:+15551234567
+
+!===
+|===

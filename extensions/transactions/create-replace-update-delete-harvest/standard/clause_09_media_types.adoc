@@ -1,0 +1,27 @@
+[[mediatypes]]
+== Media Types and Link Relations
+
+See https://docs.ogc.org/is/20-004r1/20-004r1.html#media-types-section[OGC API - Records - Part 1: Core, Media Types].
+
+The media types for the CREATE, REPLACE and UPDATE requests as well as for the schema documents depend on the representations of the resources.
+
+For GeoJSON-encoded records,
+
+- CREATE and REPLACE operations will use `application/geo+json`,
+- UPDATE operations will use `application/merge-patch+json`,
+- schema documents will use `application/schema+json`.
+
+The media type for the harvest operation is,
+
+- `application/geo+json`,
+
+This Standard defined the following link relations:
+
+[#link-rel-types-table,reftext='{table-caption} {counter:table-num}']
+.Link Relation Types
+[width="80%",cols="60%,40%",options="header"]
+|====
+|*Link Relation* ^|*Description*
+|http://www.opengis.net/def/rel/ogc/1.0/harvest-op |Refers to a harvest resource.
+|http://www.opengis.net/def/rel/ogc/1.0/harvest-records |The target of the link is a collection of records that were created by this harvest operation.
+|====

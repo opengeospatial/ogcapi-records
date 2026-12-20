@@ -1,9 +1,8 @@
 ---
 type: object
 properties:
-  semantic:
+  id:
     type: string
-    const: "atomic"
   summary:
     type: object
     properties:
@@ -19,11 +18,10 @@ properties:
     type: array
     items:
       $ref: 'https://schemas.opengis.net/ogcapi/features/part1/1.0/openapi/schemas/exception.yaml'
-  insertResults:
+  records:
     type: array
     items:
       $ref: recordBrief.yaml
-      format: uri
   links:
     type: array
     items:

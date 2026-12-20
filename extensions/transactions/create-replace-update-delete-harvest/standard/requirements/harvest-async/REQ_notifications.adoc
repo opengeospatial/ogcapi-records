@@ -1,0 +1,11 @@
+[[req_harvest-async_notifications]]
+[width="90%",cols="2,6a"]
+|===
+^|*Requirement {counter:req-id}* |*/req/harvest-async/notifications* 
+^|Condition |The server's service description document defines the `responseHandlers` parameter with a non-empty list of supported notification schemes.
+^|Condition |The harvest operation includes a non-empty `responseHandlers` member.
+^|A |Upon successful completion of a harvest the server SHALL send the operation's response to each target specified in the `responseHandlers` array.
+^|B |Upon unsuccessful completion of a harvest the server SHALL send the exception response to each target specified in the `responseHandlers` array.
+|===
+
+NOTE: In either case, this standard does not mandate a specific format for the payload sent to each target; instead, the server determines how best to package the information to be transmitted based on the notification protocol (e.g., email, SMS, HTTP).

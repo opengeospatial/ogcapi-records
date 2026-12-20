@@ -1,20 +1,18 @@
 ---
 type: object
-required: source
+required: sources
 properties:
-  source:
-    type: object
-    required: href
-    properties:
-      href:
-        type: string
-        format: uri-reference
-      type:
-        type: string
-  harvestInterval:
-    type: string
-    format: duration
-  responseHandlers:
+  sources:
     type: array
     items:
-      type: string
+      type: object
+      required: href
+      properties:
+        href:
+          type: string
+          format: uri-reference
+        type:
+          type: string
+  reharvestInterval:
+    type: string
+    format: duration

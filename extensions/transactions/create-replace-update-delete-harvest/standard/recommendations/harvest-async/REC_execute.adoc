@@ -1,0 +1,7 @@
+[[rec_harvest-async_execute-prefer]]
+[width="90%",cols="2,6a"]
+|===
+^|*Recommendation {counter:rec-id}* |*/rec/harvest-async/execute-prefer*
+^|Condition |The _harvest_ request is accomapnied by a Prefer HTTP header specifying `respond-async`.
+^|A |The server SHOULD honor the requested preference and execute the _harvest_ operation asynchronously.
+|===
