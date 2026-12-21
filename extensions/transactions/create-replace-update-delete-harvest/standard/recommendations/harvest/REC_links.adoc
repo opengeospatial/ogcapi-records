@@ -1,0 +1,11 @@
+[[rec_harvest_links]]
+[width="90%",cols="2,6a"]
+|===
+^|*Recommendation {counter:req-id}* |*/rec/harvest/links*
+^|Condition |The harvest request is retrieved from the `/collections/{collectionId}/harvest/{hid}` endpoint using the `HTTP GET` method.
+^|A |The response SHOULD, in the `links` section, include a link (relation: `http://www.opengis.net/def/rel/ogc/1.0/harvest-records`) that retrieves the set of records created by this harvest request.
+|===
+
+
+
+

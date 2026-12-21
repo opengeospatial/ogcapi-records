@@ -9,6 +9,14 @@
 ----
 include::../../../openapi/schemas/get-response.yaml[]
 ----
+
+^|C |If included in-line, the schema of a harvest request SHALL conform to the following JSON-Schema fragment (`get-harvest.yaml`):
+
+[source,yaml]
+----
+include::../../../openapi/schemas/get-harvest.yaml[]
+----
+
 |===
 
 

@@ -4,6 +4,6 @@
 2+|*Requirements Class*
 2+|http://www.opengis.net/spec/ogcapi-records-3/1.0/req/harvest
 |Target type |Web API
-|Dependency |T.B.D.
-|Conditional Dependency |T.B.D.
+|Dependency |https://docs.ogc.org/is/20-004r1/20-004r1.html#clause-searchable-catalog[OGC API - Records - Part 1: Core, Requirements Class "Searchable Catalog"]
+|Dependency |https://docs.ogc.org/DRAFTS/20-002r1.html#create-replace-delete_clause[OGC API - Features - Part 4: Create, Replace, Update and Delete, Requirements Class "Create/Replace/Delete"]
 |===

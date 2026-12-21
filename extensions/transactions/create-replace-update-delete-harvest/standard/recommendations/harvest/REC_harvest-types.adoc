@@ -1,0 +1,88 @@
+[[rec_harvest_types]]
+[width="90%",cols="2,6a"]
+|===
+^|*Recommendation {counter:rec-id}* |*/rec/harvest/types*
+^|A |If a server supports harvesting any of the following resource types, it SHOULD recognize the corresponding `type` identifiers.
+^|B 
+a|
+[cols="1,2"]
+!===
+! Resource Description ! `type` identifier or token
+! CSW Capabilities Document ! http://www.opengis.net/def/serviceType/ogc/csw
+! Web Coverage Service Capabilities Document ! http://www.opengis.net/def/serviceType/ogc/wcs
+! Web Coverage Processing Service Capabilities Document ! http://www.opengis.net/def/serviceType/ogc/wcps
+! Web Feature Service Capabilities Document ! http://www.opengis.net/def/serviceType/ogc/wfs
+! Web Map Service Capabilities Document ! http://www.opengis.net/def/serviceType/ogc/wms
+! Web Map Tiling Service Capabilities Document ! http://www.opengis.net/def/serviceType/ogc/wmts
+! Web Processing Service Capabilities Document ! http://www.opengis.net/def/serviceType/ogc/wps
+! Table Join Service Capabilities Document ! http://www.opengis.net/def/serviceType/ogc/tjs
+! OGC API Landing Page (harvest all available resources) ! http://www.opengis.net/def/interface/ogcapi-features
+! OGC API Landing Page (harvest Feature resources only) ! http://www.opengis.net/def/interface/ogcapi-features
+! OGC API Landing Page (harvest Coverage resources only) ! http://www.opengis.net/def/interface/ogcapi-coverages
+! OGC API Landing Page (harvest EDR resources only) ! http://www.opengis.net/def/interface/ogcapi-environmental-data-retrieval
+! OGC API Landing Page (harvest Maps resources only) ! http://www.opengis.net/def/interface/ogcapi-maps
+! OGC API Landing Page (harvest Process resources only) ! http://www.opengis.net/def/interface/ogcapi-processes
+! OGC API Landing Page (harvest Record resources only) ! http://www.opengis.net/def/interface/ogcapi-records
+! OGC API Landing Page (harvest Style resources only) ! http://www.opengis.net/def/interface/ogcapi-styles
+! OGC API Landing Page (harvest Tile resources only) ! http://www.opengis.net/def/interface/ogcapi-tiles
+! Sentinel Data Products 
+a!
+* sentinel
+* sentinel-1
+* sentinel-1-rtc
+* sentinel-2
+* sentinel-3
+* sentinel-5p
+* sentinel-6
+! Landsat Data products
+a!
+* landsat
+* landsat-5
+* landsat-7
+* landsat-8
+* landsat-9
+! RCM Data Products
+a!
+* rcm
+* rcm1
+* rcm2
+* rcm3
+! RADARSAT Data Products
+a!
+* radarsat
+* radarsat-1
+* radarsat-2
+! ISO 19115 Metadata Documents
+a!
+* iso19115
+* iso19115-1
+* iso19115-2
+! Federal Geographic Data Committee, Content Standard for Digital Geospatial Metadata
+a!
+* fgdc
+* fgdc-csdgm
+! Data Catalog Vocabulary
+a!
+* dcat
+* geo-dcat
+! Spatio-Temporal Asset Catalog
+a!
+* stac-item
+* stac-catalog
+* stac-collection
+* stac-api
+! Directory of resources (local or Web accessible) ! directory
+! Spatial Databases
+a!
+* geopackage
+* postgis
+* mariadb
+* mysql
+* spatialite
+* oraclespatial
+* sqlserver
+* elasticsearch
+* rasdaman
+!===
+
+|===

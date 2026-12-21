@@ -1,0 +1,249 @@
+[[harvest_clause]]
+== Requirements Class "Harvest"
+
+=== Overview
+
+include::requirements/requirements_class_harvest.adoc[]
+
+The operations defined thus far in this Standard use the HTTP `POST`, `PUT`, and `PATCH` methods to "push" information into the catalog. To make a resource discoverable using these operations, the client inspects the resource and composes the records to submit to the catalog.
+
+This subclause defines the _Harvest_ operation, which "pulls" information into the catalog. Rather than submitting composed records, the client provides a reference to the target resource. The catalog then inspects the referenced resource and creates or updates the necessary records to make it discoverable.
+
+The _Harvest_ operation may be performed only once or periodically depending on how the operation is invoked.
+
+Asynchronous processing of the _Harvest_ operation can be triggered using the HTTP https://www.rfc-editor.org/info/rfc7240[Prefer] header.  Progress of the operation can be monitored by polling a _"monitor"_ link.  One an asynchronously executing harvest operation has completed, the server can notify the entities specified in the harvest request of the operation's outcome using protocols such as email, web hooks, sms, etc.
+
+=== Harvest operation
+
+==== Overview
+
+[#harvest_path_summary,reftext='{table-caption} {counter:table-num}']
+.Harvest Operations Paths and Methods
+[cols="40,20,20,20,20",options="header"]
+|===
+|PATH |GET |POST |PUT |DELETE
+|/collections/{collectionId}/harvest |Get a list of harvest requests executed thus far.|Invoke a harvest operation. |N/A |N/A
+|/collections/{collectionId}/harvest/{hid} |Get the text of this harvest operation. |N/A |Modify the parameters of this harvest operation. |Delete this harvest operation and remove all records created by this harvest operation.
+|===
+
+==== Harvest a resource
+
+[[harvest-op]]
+===== Operation
+
+include::requirements/harvest/REQ_post-op.adoc[]
+
+include::requirements/harvest/REQ_post-body.adoc[]
+
+The `sources` member is an array of references to resources that the catalog should try to harvest and thus make discoverable.
+
+The `href` member is the URI of the resource to be harvested.
+
+The `type` member indicates the <<rec_harvest_types,type of resource>> to be harvested.  The value of the `type` member can be a URI or some other token denoting the <<rec_harvest_types,type of resource>> to be harvested.
+
+include::recommendations/harvest/REC_harvest-types.adoc[]
+
+The following example YAML fragment illustrates how a server can, in its service description document, advertise the list of supported harvest resources types for the `type` parameter.
+
+----
+.
+.
+.
+components:
+  schemas:
+    harvestRequest:
+      type: object
+      required: sources
+      properties:
+        sources:
+          type: array
+          items:
+            type: object
+            required: href
+            properties:
+              href:
+                type: string
+                format: uri-reference
+              type:
+                type: string
+                enum: 
+                  - http://www.opengis.net/def/serviceType/ogc/csw
+                  - sentinel
+                  - landsat
+                  - rcm
+                  - iso19115
+                  - geo-dcat
+                  - directory
+                  - geopackage
+                  - rasdaman
+        reharvestInterval:
+          type: string
+          format: duration
+.
+.
+.
+----
+
+The `reharvestInterval` member is an ISO 8601 duration that specifies a recommended interval at which the server should periodically reharvest the specified resource.  Servers are not obliged to reharvest the resource at the specified interval or at all.
+
+include::recommendations/harvest/REC_reharvest-interval.adoc[]
+
+===== Synchronous response
+
+include::requirements/harvest/REQ_post-response-sync.adoc[]
+
+===== Example
+
+NOTE: This example is for illustrative purposes only. While all key elements are preserved, some details are left incomplete to keep the example concise and focused on the main points.
+
+The following example harvests a directory of satellite imagery alongside a set of processes offered by an OGC API - Processes server. The request includes a `return=minimal` preference, instructing the server to return only a summary of the number of records created. It also includes a re-harvest directive recommending that the server reharvest the directory resource weekly.
+
+----
+  CLIENT                                                                 SERVER
+  |                                                                           |
+  | POST https://www.example.com/ogcapi/collections/mini/harvest HTTP/1.1     |
+  | Content-Type: application/json                                            |
+  | Accept: application/json                                                  |
+  | Prefer: return=minimal                                                    |
+  |                                                                           |
+  | {                                                                         |
+  |   "sources": [                                                            |
+  |     {                                                                     |
+  |       "href": "https://www.example.com/repositories/mini/",               |
+  |       "type": "directory"                                                 |
+  |     }                                                                     |
+  |   ],                                                                      |
+  |   "reharvestInterval": "P1W"                                              |
+  | }                                                                         |
+  |-------------------------------------------------------------------------->|
+  |                                                                           |
+  | HTTP/1.1 200 OK                                                           |
+  | Content-Type: application/json                                            |
+  | Preference-Applied: result=representation                                 |
+  |                                                                           |
+  | {                                                                         |
+  |   "id": "306",                                                            |
+  |   "summary": {                                                            |
+  |     "totalInserted": 15                                                   |
+  |   }                                                                       |
+  | }                                                                         |
+  |<------------------------------------------------------------------------->|
+----
+
+=== Get a list of harvest requests
+
+==== Operation
+
+include::requirements/harvest/REQ_get-op.adoc[]
+
+include::requirements/harvest/REQ_get-response.adoc[]
+
+The `id` member indicates the identifier for this harvest request.
+
+The `lastHarvested` member indicates when this harvest request was last executed.
+
+The `links` contains a list of links associated with the this harvest request.
+
+include::recommendations/harvest/REC_links.adoc[]
+
+==== Example
+
+The following example retrieves the list of harvest operation executed on this
+catalog.
+
+----
+  CLIENT                                                                 SERVER
+  |                                                                           |
+  | GET https://www.example.com/ogcapi/collections/mini/harvest   HTTP/1.1    |
+  | Accept: application/json                                                  |
+  |-------------------------------------------------------------------------->|
+  |                                                                           |
+  | {                                                                         |
+  |   "title": "Harvest Requests",                                            |
+  |   "description": "List of harvest operations executed on this catalog.",  |
+  |   "harvestRequests": [                                                    |
+  |     {                                                                     |
+  |       "href": "https://www.example.com/ogca ... ections/mini/harvest/306",|
+  |       "rel": "http://www.opengis.net/def/rel/ogc/1.0/harvest-op"          |
+  |     }                                                                     |
+  |   ]                                                                       |
+  | }                                                                         |
+  |<--------------------------------------------------------------------------|
+----
+
+Resolving a `harvest-op` link returns details about the harvest operation, including its execution frequency (if a harvest interval was originally specified), the time of its last execution, the list of harvested sources and a link pointing to the records that were created by the harvest operation.  In this case, this harvest operation is re-executed every week.
+
+----
+  CLIENT                                                                 SERVER
+  |                                                                           |
+  | GET https://www.example.com/ogcapi/collections/mini/harvest/306  HTTP/1.1 |
+  | Accept: application/json                                                  |
+  |-------------------------------------------------------------------------->|
+  |                                                                           |
+  | {                                                                         |
+  |   "id": "306",                                                            |
+  |   "lastHarvested": "2026-12-05T22:29:05",                                 |
+  |   "sources": [                                                            |
+  |     {                                                                     |
+  |       "href": "https://www.example.com/ogcapi/processes/asi.NDVI?f=json", |
+  |       "type": "urn:example:def:ebRIM-HarvestResourceType:ogcProcess"      |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "href": "https://www.example.com/ogcapi/processes/dsi?f=json",      |
+  |       "type": "urn:example:def:ebRIM-HarvestResourceType:ogcProcess"      |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "href": "https://www.example.com/ogcapi/processes/asi.NBR?f=json",  |
+  |       "type": "urn:example:def:ebRIM-HarvestResourceType:ogcProcess"      |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "href": "https://www.example.com/ogcapi/processes/asi.SWI?f=json",  |
+  |       "type": "urn:example:def:ebRIM-HarvestResourceType:ogcProcess"      |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "href": "https://www.example.com/ogcapi/processes/asi.BLFEI?f=json",|
+  |       "type": "urn:example:def:ebRIM-HarvestResourceType:ogcProcess"      |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "href": "https://www.example.com/ogcapi/processes/asi.CIRE?f=json", |
+  |       "type": "urn:example:def:ebRIM-HarvestResourceType:ogcProcess"      |
+  |     },                                                                    |
+  |     {                                                                     |
+  |       "href": "https://www.example.com/repositories/mini/",               |
+  |       "type": "urn:example:def:ebRIM-HarvestResourceType:directory"       |
+  |     }                                                                     |
+  |   ],                                                                      |
+  |   "reharvestInterval": "P1W",                                             |
+  |   "responseHandlers" [                                                    |
+  |     "mailto:user01@example.org",                                          |
+  |     "sms:+14155550199"                                                    |
+  |   ],                                                                      |
+  |   "links": [                                                              |
+  |     {                                                                     |
+  |       "href": "https://www.example.com/ogc...ns/mini/harvest/306/records",|
+  |       "rel": "http://www.opengis.net/def/rel/ogc/1.0/harvest-records"     |
+  |     }                                                                     |
+  |   ]                                                                       |
+  | }                                                                         |
+  |<--------------------------------------------------------------------------|
+----
+
+[[modifying-harvest-request]]
+=== Modify an existing harvest request
+
+include::requirements/harvest/REQ_put-op.adoc[]
+
+include::requirements/harvest/REQ_put-body.adoc[]
+
+Depending on the specific parameter changed, this operation may trigger the addition, modification or removal of one or more records previously created by the harvest operation.
+
+include::requirements/harvest/REQ_put-response.adoc[]
+
+=== Deleting a harvest request
+
+include::requirements/harvest/REQ_delete-op.adoc[]
+
+The act of deleting a harvest request also trigers the removal of all catalog records created by that harvest request. 
+
+include::requirements/harvest/REQ_delete-response.adoc[]
+

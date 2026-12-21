@@ -1,11 +1,16 @@
 ---
 type: object
+required: harvestRequests
 properties:
+  title:
+    type: string
+  description:
+    type: string
   harvestRequests:
     type: array
     items:
       oneOf:
-        - $ref: 'harvest.yaml'
+        - $ref: 'get-harvest.yaml'
         - $ref: 'link.yaml'
   links:
     type: array
