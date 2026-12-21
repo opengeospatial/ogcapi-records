@@ -2,6 +2,6 @@
 [width="90%",cols="2,6a"]
 |===
 ^|*Recommendation {counter:rec-id}* |*/rec/harvest-async/execute-prefer*
-^|Condition |The _harvest_ request is accomapnied by a Prefer HTTP header specifying `respond-async`.
+^|Condition |The _harvest_ request is accompanied by a https://www.rfc-editor.org/info/rfc7240[[`Prefer` HTTP header] specifying `respond-async`.
 ^|A |The server SHOULD honor the requested preference and execute the _harvest_ operation asynchronously.
 |===

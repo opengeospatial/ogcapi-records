@@ -10,7 +10,7 @@ a|
 ! Resource Description ! `type` identifier or token
 ! CSW Capabilities Document ! http://www.opengis.net/def/serviceType/ogc/csw
 ! Web Coverage Service Capabilities Document ! http://www.opengis.net/def/serviceType/ogc/wcs
-! Web Coverage Processing Service Capabilties Document ! http://www.opengis.net/def/serviceType/ogc/wcps
+! Web Coverage Processing Service Capabilities Document ! http://www.opengis.net/def/serviceType/ogc/wcps
 ! Web Feature Service Capabilities Document ! http://www.opengis.net/def/serviceType/ogc/wfs
 ! Web Map Service Capabilities Document ! http://www.opengis.net/def/serviceType/ogc/wms
 ! Web Map Tiling Service Capabilities Document ! http://www.opengis.net/def/serviceType/ogc/wmts

@@ -10,7 +10,7 @@ a|
 ! *Notification scheme value* ! *Description* ! *Example*
 ! http
 ! Hypertext Transfer Protocol
-! http://192.168.73.10/api/wbhooks/...
+! http://192.168.73.10/api/webhooks/...
 
 ! https
 ! Hypertext Transfer Protocol Secure

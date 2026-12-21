@@ -7,7 +7,7 @@ include::requirements/requirements_class_harvest-async.adoc[]
 
 Because _harvest_ operations can be long-running, supporting asynchronous execution is highly beneficial. This clause defines the requirements for invoking a Harvest operation asynchronously, monitoring its progress, and retrieving the results.
 
-Asynchronous execution of a Harvest operation can be requested via the HTTP https://www.rfc-editor.org/info/rfc7240[Prefer] header. Once the operation is underway, clients can track its progress by polling a "monitor" link and retrieve the final output from a "results" link. In place of or alongside polling, the server may notify recipients designated in the harvest request about the outcome using mechanisms such as email, webhooks, or SMS.
+Asynchronous execution of a Harvest operation can be requested via the HTTP https://www.rfc-editor.org/info/rfc7240[`Prefer` HTTP header]. Once the operation is underway, clients can track its progress by polling a "monitor" link and retrieve the final output from a "results" link. In place of or alongside polling, the server may notify recipients designated in the harvest request about the outcome using mechanisms such as email, webhooks, or SMS.
 
 === Operation
 
@@ -39,7 +39,7 @@ include::requirements/harvest-async/REQ_notifications.adoc[]
 
 === Asynchronous Execution
 
-Asynchronous execution of a harvest operation can be triggered either by including a non-empty responseHandlers parameter in the request or by sending the request with the https://tools.ietf.org/rfc/rfc7240.txt[Prefer HTTP header]. Because the https://tools.ietf.org/rfc/rfc7240.txt[Prefer HTTP header] expresses a preference rather than a mandate, asynchronous execution remains at the server's discretion when the header is used on its own; clients should therefore be prepared to receive either a synchronous or an asynchronous response.
+Asynchronous execution of a harvest operation can be triggered either by including a non-empty responseHandlers parameter in the request or by sending the request with the https://tools.ietf.org/rfc/rfc7240.txt[`Prefer` HTTP header]. Because the https://tools.ietf.org/rfc/rfc7240.txt[`Prefer` HTTP header] expresses a preference rather than a mandate, asynchronous execution remains at the server's discretion when the header is used on its own; clients should therefore be prepared to receive either a synchronous or an asynchronous response.
 
 include::requirements/harvest-async/REQ_execute.adoc[]
 
@@ -47,7 +47,7 @@ include::recommendations/harvest-async/REC_execute.adoc[]
 
 === Asynchronous response
 
-Asynchronous operation is triggerd by specifying the `response-async` preference using the https://datatracker.ietf.org/doc/html/rfc7240[HTTP Prefer] header.
+Asynchronous operation is triggerd by specifying the `response-async` preference using the https://datatracker.ietf.org/doc/html/rfc7240[`Prefer` HTTP header].
 
 include::requirements/harvest-async/REQ_post-response-async.adoc[]
 
@@ -57,7 +57,7 @@ See also: https://docs.ogc.org/is/18-062r2/18-062r2.html#toc33["Retrieve status 
 
 NOTE: This example is for illustrative purposes only. While all key elements are preserved, some details are left incomplete to keep the example concise and focused on the main points.
 
-The following example harvests a directory of satellite imagery and a set of processes offered by an OGC API - Processes server.  In this example the `Prefer` header is used to trigger asynchronous execution.  As described in OGC API - Processes, the response to this request is a job status message that includes a link to monitor the progress of the operation.
+The following example harvests a directory of satellite imagery and a set of processes offered by an OGC API - Processes server.  In this example the https://tools.ietf.org/rfc/rfc7240.txt[`Prefer` HTTP header] is used to trigger asynchronous execution.  As described in OGC API - Processes, the response to this request is a job status message that includes a link to monitor the progress of the operation.
 
 ----
   CLIENT                                                                 SERVER
