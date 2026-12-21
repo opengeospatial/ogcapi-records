@@ -72,6 +72,17 @@ a!
 * stac-collection
 * stac-api
 ! Directory of resources (local or Web accessible) ! directory
+! Spatial Databases
+a!
+* geopackage
+* postgis
+* mariadb
+* mysql
+* spatialite
+* oraclespatial
+* sqlserver
+* elasticsearch
+* rasdaman
 !===
 
 |===

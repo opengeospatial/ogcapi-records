@@ -43,6 +43,47 @@ The `type` member indicates the <<rec_harvest_types,type of resource>> to be har
 
 include::recommendations/harvest/REC_harvest-types.adoc[]
 
+The following example YAML fragment illustrates how a server can, in its service description document, advertise the list of supported harvest resources types for the `type` parameter.
+
+----
+.
+.
+.
+components:
+  schemas:
+    harvestRequest:
+      type: object
+      required: sources
+      properties:
+        sources:
+          type: array
+          items:
+            type: object
+            required: href
+            properties:
+              href:
+                type: string
+                format: uri-reference
+              type:
+                type: string
+                enum: 
+                  - http://www.opengis.net/def/serviceType/ogc/csw
+                  - sentinel
+                  - landsat
+                  - rcm
+                  - iso19115
+                  - geo-dcat
+                  - directory
+                  - geopackage
+                  - rasdaman
+        reharvestInterval:
+          type: string
+          format: duration
+.
+.
+.
+----
+
 The `reharvestInterval` member is an ISO 8601 duration that specifies a recommended interval at which the server should periodically reharvest the specified resource.  Servers are not obliged to reharvest the resource at the specified interval or at all.
 
 include::recommendations/harvest/REC_reharvest-interval.adoc[]

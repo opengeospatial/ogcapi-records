@@ -21,18 +21,54 @@ include::requirements/harvest-async/REQ_handlers.adoc[]
 
 include::recommendations/harvest-async/REC_notification-schemes.adoc[] 
 
-The following example YAML fragment illustrates how the list of supported notification schemes can be advertised in a server's OpenAPI document.
+The following example YAML fragment illustrates how a server, in its service description document, can advertise the list of supported notification schemes for the `responseHandlers` parameter.
 
 ----
-components: 
-  parameters: 
-    responseHandlersParam:
-      name: responseHandlers
-      in: query
-      required: false
-      schema:
-        type: string
-        enum: [http, https, mailto, sms]
+.
+.
+.
+components:
+  schemas:
+    harvestRequest:
+      type: object
+      required: sources
+      properties:
+        sources:
+          type: array
+          items:
+            type: object
+            required: href
+            properties:
+              href:
+                type: string
+                format: uri-reference
+              type:
+                type: string
+                enum: 
+                  - http://www.opengis.net/def/serviceType/ogc/csw
+                  - sentinel
+                  - landsat
+                  - rcm
+                  - iso19115
+                  - geo-dcat
+                  - directory
+                  - geopackage
+                  - rasdaman
+        reharvestInterval:
+          type: string
+          format: duration
+        responseHandlers:
+          type: array
+            items:
+              type: string
+              enum:
+                - http
+                - https
+                - mailto
+                - sms
+.
+.
+.
 ----
 
 include::requirements/harvest-async/REQ_notifications.adoc[]
